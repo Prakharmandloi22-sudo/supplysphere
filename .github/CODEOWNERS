@@ -1,0 +1,32 @@
+# SupplySphere Domain Ownership & Governance
+# Assessment 10: Git domain governance
+
+# Global default owners
+* @supplysphere/core-maintainers
+
+# Database migrations, constraints, and double-entry ledger schema
+/db/migrations/ @supplysphere/database-admins @supplysphere/lead-architect
+/backend/src/database/ @supplysphere/database-admins
+
+# Procurement and purchasing contracts
+/backend/src/services/purchaseOrderService.ts @supplysphere/procurement-leads
+/backend/src/services/supplierService.ts @supplysphere/procurement-leads
+
+# Warehouse inventory, double-entry stock ledger, and bin movements
+/backend/src/services/inventoryService.ts @supplysphere/warehouse-directors
+/backend/src/services/goodsReceiptService.ts @supplysphere/warehouse-directors
+
+# Production engine, BOM versioning, and material reservations
+/backend/src/services/productionService.ts @supplysphere/manufacturing-leads
+/backend/src/services/bomService.ts @supplysphere/manufacturing-leads
+
+# Quality inspection and release gates
+/backend/src/services/qualityService.ts @supplysphere/qa-directors
+
+# Python FastAPI MRP, capacity planning, and analytics
+/planning_analytics/ @supplysphere/data-science-mrp
+
+# Infrastructure, Docker, and CI/CD
+/.github/ @supplysphere/devops-infra
+/docker/ @supplysphere/devops-infra
+/docker-compose.yml @supplysphere/devops-infra

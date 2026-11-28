@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: supplysphere_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: supplysphere_user
+      POSTGRES_PASSWORD: supplysphere_password
+      POSTGRES_DB: supplysphere_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/migrations:/docker-entrypoint-initdb.d/migrations:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supplysphere_user -d supplysphere_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: supplysphere_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: supplysphere_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      JWT_SECRET: supplysphere-super-secure-jwt-secret-key-32chars!
+      DATABASE_URL: postgresql://supplysphere_user:supplysphere_password@db:5432/supplysphere_db?schema=public
+      PYTHON_SERVICE_URL: http://planning-service:8000
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  planning-service:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.planning
+    container_name: supplysphere_planning
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+      BACKEND_URL: http://backend:5000
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    container_name: supplysphere_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/api/v1
+      NEXT_PUBLIC_PLANNING_URL: http://localhost:8000/api/v1/planning
+    depends_on:
+      - backend
+      - planning-service
+
+volumes:
+  pgdata:
+  redisdata:

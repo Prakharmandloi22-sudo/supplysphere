@@ -1,0 +1,27 @@
+{
+  "name": "supplysphere-platform",
+  "version": "1.0.0",
+  "description": "SupplySphere - Enterprise Operations, Procurement, Warehouse, Production Planning & Quality Platform",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:planning": "python -m uvicorn planning_analytics.main:app --host 0.0.0.0 --port 8000 --reload",
+    "test:backend": "npm --prefix backend run test",
+    "test:planning": "pytest planning_analytics/tests -v",
+    "test:frontend": "npm --prefix frontend run test",
+    "test": "npm run test:backend && npm run test:planning",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build"
+  },
+  "keywords": [
+    "supply-chain",
+    "manufacturing",
+    "mrp",
+    "inventory-ledger",
+    "quality-management",
+    "production-planning"
+  ],
+  "author": "SupplySphere Engineering Team",
+  "license": "UNLICENSED"
+}
