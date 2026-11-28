@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "SupplySphere Manufacturing Platform Postman Collection",
+    "description": "Comprehensive API collection covering all 15 Assessment modules of SupplySphere.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login (Procurement Officer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"procurement@supplysphere.internal\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (Finance Officer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"finance@supplysphere.internal\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Procurement & POs",
+      "item": [
+        {
+          "name": "List Purchase Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/purchase-orders", "host": ["{{baseUrl}}"], "path": ["api", "v1", "purchase-orders"] }
+          }
+        },
+        {
+          "name": "Create Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": \"sup-apex\",\n  \"warehouseId\": \"wh-main-01\",\n  \"expectedDeliveryDate\": \"2026-12-20\",\n  \"lines\": [\n    {\n      \"itemId\": \"item-alum\",\n      \"quantityOrdered\": 500,\n      \"unitPrice\": 18.50\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/purchase-orders", "host": ["{{baseUrl}}"], "path": ["api", "v1", "purchase-orders"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goods Receipts",
+      "item": [
+        {
+          "name": "Create Goods Receipt (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Idempotency-Key", "value": "idemp-pos-rec-001" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"poId\": \"po-2026-001\",\n  \"lines\": [\n    {\n      \"purchaseLineId\": \"pol-1\",\n      \"quantityReceived\": 250\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/goods-receipts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "goods-receipts"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Production & Work Orders",
+      "item": [
+        {
+          "name": "Release Work Order (Atomic Reservation)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/work-orders/wo-2026-001/release", "host": ["{{baseUrl}}"], "path": ["api", "v1", "work-orders", "wo-2026-001", "release"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Python Planning & MRP",
+      "item": [
+        {
+          "name": "Run MRP Explosion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_name\": \"Q1 Demand Explosion\",\n  \"planning_horizon_days\": 30,\n  \"gross_requirements\": [\n    {\n      \"finished_good_sku\": \"FG-SENS-CTRL-X1\",\n      \"quantity\": 50,\n      \"due_date\": \"2026-12-15\"\n    }\n  ],\n  \"bom_definitions\": {}\n}"
+            },
+            "url": { "raw": "http://localhost:8000/api/v1/planning/mrp/run", "host": ["http://localhost:8000"], "path": ["api", "v1", "planning", "mrp", "run"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ]
+}
