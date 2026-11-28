@@ -1,5 +1,5 @@
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000/api/v1';
-const PLANNING_BASE = process.env.NEXT_PUBLIC_PLANNING_URL || 'http://localhost:8000/api/v1/planning';
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5500/api/v1';
+const PLANNING_BASE = process.env.NEXT_PUBLIC_PLANNING_URL || 'http://localhost:8500/api/v1/planning';
 
 export async function apiRequest(endpoint: string, options: RequestInit = {}, token?: string) {
   const headers: Record<string, string> = {
