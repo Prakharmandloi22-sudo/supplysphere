@@ -1,0 +1,139 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SupplySphere Manufacturing & Operations API",
+    "version": "1.0.0",
+    "description": "Comprehensive REST API for Procurement, Warehousing, Production Planning, Quality Management, and Dispatch",
+    "contact": {
+      "name": "SupplySphere Engineering Architecture Team",
+      "email": "architecture@supplysphere.internal"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "SupplySphere JWT Bearer token"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "System Health & Readiness Probe",
+        "responses": {
+          "200": { "description": "System operational" }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "User authentication",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JWT Auth Token and User Details" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/v1/suppliers": {
+      "get": { "summary": "List all suppliers" },
+      "post": { "summary": "Create new supplier" }
+    },
+    "/api/v1/purchase-orders": {
+      "get": { "summary": "List purchase orders (filtered by supplier for supplier portal)" },
+      "post": { "summary": "Create purchase order with lines" }
+    },
+    "/api/v1/purchase-orders/{id}/submit": {
+      "post": { "summary": "Submit PO for approval" }
+    },
+    "/api/v1/purchase-orders/{id}/approve": {
+      "post": { "summary": "Approve PO subject to user approval limit" }
+    },
+    "/api/v1/goods-receipts": {
+      "get": { "summary": "List goods receipts" },
+      "post": { "summary": "Create goods receipt with idempotency key and over-delivery validation" }
+    },
+    "/api/v1/inventory/balances": {
+      "get": { "summary": "Query current on-hand, reserved, available, and quarantine stock balances" }
+    },
+    "/api/v1/inventory/ledger": {
+      "get": { "summary": "Query double-entry stock ledger entries" }
+    },
+    "/api/v1/inventory/adjust": {
+      "post": { "summary": "Execute auditable stock adjustment with approval threshold verification" }
+    },
+    "/api/v1/boms": {
+      "get": { "summary": "List Bills of Materials" },
+      "post": { "summary": "Create BOM version with components and scrap factors" }
+    },
+    "/api/v1/work-orders": {
+      "get": { "summary": "List manufacturing work orders" },
+      "post": { "summary": "Create work order from active BOM" }
+    },
+    "/api/v1/work-orders/{id}/release": {
+      "post": { "summary": "Release work order and atomically reserve materials (prevents over-allocation)" }
+    },
+    "/api/v1/work-orders/{id}/issue": {
+      "post": { "summary": "Issue materials from warehouse to shop floor" }
+    },
+    "/api/v1/work-orders/{id}/complete": {
+      "post": { "summary": "Complete work order, create production batch in quarantine, and trigger QA inspection" }
+    },
+    "/api/v1/quality/inspections": {
+      "get": { "summary": "List quality inspections" }
+    },
+    "/api/v1/quality/inspections/{id}/decide": {
+      "post": { "summary": "Record QA decision (pass/fail) and release or reject batch" }
+    },
+    "/api/v1/dispatches": {
+      "get": { "summary": "List customer dispatches" },
+      "post": { "summary": "Create dispatch, verify batch release from QA hold, and record ledger deduction" }
+    },
+    "/api/v1/integrations/supplier-mock/receive-po": {
+      "post": { "summary": "Mock supplier ERP PO ingestion" }
+    },
+    "/api/v1/integrations/shipping-quote": {
+      "post": { "summary": "Calculate shipping freight rates" }
+    },
+    "/api/v1/integrations/barcode-scan": {
+      "post": { "summary": "Decode and validate industrial barcode QR scans" }
+    },
+    "/api/v1/integrations/edi-parse": {
+      "post": { "summary": "Parse EDI / CSV purchase line data" }
+    },
+    "/api/v1/incidents/audit-stock-ledger": {
+      "get": { "summary": "Detect stock ledger discrepancies vs balances" }
+    },
+    "/api/v1/incidents/simulate-race-condition": {
+      "post": { "summary": "Simulate concurrent work order competition for limited raw materials" }
+    }
+  }
+}
