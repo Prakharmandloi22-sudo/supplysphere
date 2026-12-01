@@ -21,7 +21,11 @@ import swaggerDoc from './docs/swagger.json';
 
 const app: Express = express();
 
-app.use(cors({ origin: config.corsOrigin, credentials: true }));
+const corsOrigin = config.corsOrigin === '*'
+  ? true
+  : config.corsOrigin.split(',').map((origin) => origin.trim());
+
+app.use(cors({ origin: corsOrigin, credentials: true }));
 app.use(express.json());
 app.use(requestLogger);
 
